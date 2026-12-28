@@ -60,7 +60,7 @@ async function competitor(shop, run, keysOf, advice) {
 
   console.log('Fetching Studio7 and iStudio (about 3 minutes)...');
   const [studio7, istudio] = await Promise.all([
-    competitor('studio7', () => fetchStudio7(apple), (i) => [uniquePart(i), i.category === 'macbook' ? null : matchKey(i.name)], apple),
+    competitor('studio7', () => fetchStudio7(apple, previous.items.map((i) => i.offers.studio7?.url).filter(Boolean)), (i) => [uniquePart(i), i.category === 'macbook' ? null : matchKey(i.name)], apple),
     competitor('istudio', fetchIstudio, (i) => [uniquePart(i)], apple),
   ]);
 
@@ -72,7 +72,7 @@ async function competitor(shop, run, keysOf, advice) {
   });
   const shops = {
     advice: { name: 'Advice', fetchedAt: adviceAt },
-    studio7: { name: 'Studio7', fetchedAt: studio7.fetchedAt },
+    studio7: { name: 'Studio7', fetchedAt: studio7.fetchedAt, partial: studio7.partial },
     istudio: { name: 'iStudio by SPVi', fetchedAt: istudio.fetchedAt, partial: istudio.partial },
   };
   fs.writeFileSync(OUT + '.tmp', JSON.stringify({ shops, items }));

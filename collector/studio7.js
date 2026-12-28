@@ -41,30 +41,35 @@ async function fetchVariants(links) {
   if (!executablePath) throw new Error('Chrome or Edge not found');
   const browser = await puppeteer.launch({ executablePath, headless: true });
   const variants = new Map();
-  let failed = 0;
+  let failed = [];
+  const visit = (list, limit) => mapLimit(list, limit, async (link) => {
+    if (variants.has(link.split('_').pop())) return;
+    const page = await browser.newPage();
+    try {
+      await page.setRequestInterception(true);
+      page.on('request', (r) => (['image', 'media', 'font'].includes(r.resourceType()) ? r.abort() : r.continue()));
+      const response = page.waitForResponse((r) => r.url().includes('/store/product-groups/') && r.request().method() === 'GET' && r.ok(), { timeout: 20000 });
+      response.catch(() => {});
+      await page.goto(SITE + 'p/' + link, { waitUntil: 'domcontentloaded', timeout: 30000 });
+      const body = await (await response).json();
+      for (const s of (body.data || body).skus) variants.set(s.uid, s);
+    } catch {
+      failed.push(link);
+    } finally {
+      await page.close();
+    }
+  });
   try {
-    await mapLimit(links, 3, async (link) => {
-      if (variants.has(link.split('_').pop())) return;
-      const page = await browser.newPage();
-      try {
-        await page.setRequestInterception(true);
-        page.on('request', (r) => (['image', 'media', 'font'].includes(r.resourceType()) ? r.abort() : r.continue()));
-        const response = page.waitForResponse((r) => r.url().includes('/store/product-groups/') && r.request().method() === 'GET' && r.ok(), { timeout: 20000 });
-        response.catch(() => {});
-        await page.goto(SITE + 'p/' + link, { waitUntil: 'domcontentloaded', timeout: 30000 });
-        const body = await (await response).json();
-        for (const s of (body.data || body).skus) variants.set(s.uid, s);
-      } catch {
-        failed++;
-      } finally {
-        await page.close();
-      }
-    });
+    await visit(links, 3);
+    const again = failed;
+    failed = [];
+    await visit(again, 2);
   } finally {
     await browser.close();
   }
-  console.log(`  Studio7: ${variants.size} variants listed (${failed} pages failed)`);
-  return [...variants.values()];
+  console.log(`  Studio7: ${variants.size} variants listed (${failed.length} pages failed)`);
+  failed.forEach((link) => console.log('    ' + link));
+  return { variants: [...variants.values()], complete: failed.length === 0 };
 }
 
 async function fetchOffer(variant) {
@@ -78,14 +83,17 @@ async function fetchOffer(variant) {
   return null;
 }
 
-module.exports = async function fetchStudio7(adviceItems) {
+module.exports = async function fetchStudio7(adviceItems, knownUrls = []) {
   const pages = await mapLimit(LISTS, 3, (list) => getHtml(list).catch((e) => {
     console.error(`  ! Studio7 list skipped: ${list} (${e.message})`);
     return '';
   }));
-  const links = [...new Set(pages.flatMap(deviceLinks))];
+  // Studio7's list pages sometimes hang, so products found last time are always checked too.
+  const known = knownUrls.map((url) => url.split('/').pop());
+  const links = [...new Set([...pages.flatMap(deviceLinks), ...known])];
   const wanted = new Set(adviceItems.flatMap((i) => [partNumber(i.name), i.category === 'macbook' ? null : matchKey(i.name)]).filter(Boolean));
-  const variants = (await fetchVariants(links)).filter((v) => v.is_active && v.type === 'Normal' && v.available_stock > 0);
+  const listing = await fetchVariants(links);
+  const variants = listing.variants.filter((v) => v.is_active && v.type === 'Normal' && v.available_stock > 0);
 
   const offers = new Map();
   const targets = variants
@@ -101,5 +109,6 @@ module.exports = async function fetchStudio7(adviceItems) {
     await sleep(150);
   });
   console.log(`  Studio7: ${offers.size} of ${targets.length} matching variants in stock (${failed} price pages failed)`);
+  offers.partial = !listing.complete || failed > 0 || pages.includes('');
   return offers;
 };
