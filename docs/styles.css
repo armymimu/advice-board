@@ -2,8 +2,6 @@
    Advice Price Board — American Luxury Theme
    ============================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@300;400;500;600;700&display=swap');
-
 :root {
   /* Core */
   --bg:           #08080F;
@@ -20,8 +18,8 @@
 
   /* Text */
   --text-1:       #F2EDE4;
-  --text-2:       #A09898;
-  --text-3:       #5C5870;
+  --text-2:       #BDB5B5;
+  --text-3:       #9590A8;
 
   /* Borders */
   --border:       rgba(255,255,255,0.07);
@@ -287,6 +285,9 @@ body {
 
 /* ── Status Bar ───────────────────────────────── */
 .status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
   max-width: 1200px;
   margin: 20px auto 0;
   padding: 0 28px;
@@ -373,7 +374,6 @@ body {
 }
 
 .series-card:hover {
-  transform: translateY(-3px);
   box-shadow: var(--shadow-hover);
   border-color: var(--gold-border);
 }
@@ -417,8 +417,9 @@ body {
 .capacity-row {
   padding: 18px 28px;
   border-bottom: 1px solid var(--border);
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(0, 480px) 250px;
+  gap: 20px;
   align-items: center;
   transition: background 0.15s var(--ease);
 }
@@ -465,7 +466,9 @@ body {
 .cap-price-area {
   display: flex;
   align-items: center;
-  gap: 20px;
+  justify-content: flex-end;
+  gap: 14px;
+  grid-column: -2;
 }
 
 .price-display {
@@ -475,7 +478,7 @@ body {
 .price-display .price-final {
   font-size: 22px;
   font-weight: 700;
-  font-family: 'Playfair Display', Georgia, serif;
+  font-variant-numeric: tabular-nums;
   background: linear-gradient(135deg, var(--gold-light), var(--gold));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -519,8 +522,70 @@ body {
   border-color: rgba(79,163,106,0.3);
 }
 
+/* ── Shop comparison ──────────────────────────── */
+.tiles, .shops {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tiles { gap: 14px; }
+
+.tile {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.tile strong {
+  font-size: 30px;
+  line-height: 1.2;
+  color: var(--gold-light);
+}
+
+.hint {
+  margin: 14px 2px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.shop-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--bg-elevated);
+  color: var(--text-1);
+  text-decoration: none;
+}
+
+a.shop-cell:hover, a.shop-cell:focus-visible { border-color: var(--gold); }
+.shop-cell.best { background: var(--success-bg); border-color: var(--success); }
+.shop-cell.best b { color: #7FD49B; }
+.shop-cell.out .shop-price { text-decoration: line-through; color: var(--text-3); }
+.shop-cell.none { background: none; border-style: dashed; }
+.shop-name { font-size: 12px; color: var(--text-2); }
+.shop-price { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.shop-note { font-size: 11px; color: var(--text-2); overflow-wrap: anywhere; }
+
+.saving {
+  display: inline-block;
+  margin-left: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #7FD49B;
+}
+
 /* ── Responsive ───────────────────────────────── */
-@media (max-width: 768px) {
+@media (max-width: 960px) {
   .header-top {
     flex-direction: column;
     align-items: stretch;
@@ -598,16 +663,24 @@ body {
   }
 
   .capacity-row {
-    padding: 14px 20px;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 14px;
+    padding: 14px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
   }
+
+  .cap-price-area { grid-column: auto; }
+  .tiles, .shops { gap: 6px; }
+  .tile { padding: 12px; }
+  .shop-cell { padding: 8px; }
+  .shop-price { font-size: 15px; }
+  .shop-name { font-size: 11px; }
 
   .cap-price-area {
     width: 100%;
     justify-content: space-between;
   }
+
+  .price-display { text-align: left; }
 
   .price-display .price-final {
     font-size: 20px;
@@ -619,3 +692,10 @@ body {
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--bg-elevated); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
+
+@media (max-width: 600px) {
+  .toolbar-actions { flex-wrap: wrap; overflow: visible; }
+  .toolbar-actions .search-box { flex: 1 1 100%; }
+  .toolbar-actions .search-box input, .toolbar-actions .search-box input:focus { width: 100%; }
+  .toolbar-actions button { flex: 1 1 0; justify-content: center; }
+}

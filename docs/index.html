@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#08080F">
+  <title>Advice Price Board</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <header class="header-container">
+    <div class="header-top">
+      <div class="logo-group">
+        <div class="logo-icon"><i class="fas fa-tags"></i></div>
+        <div class="logo-text"><h1>Advice Price Board</h1></div>
+      </div>
+      <div class="profit-control">
+        <label for="global-profit">กำไรต่อเครื่อง:</label>
+        <div class="profit-input-wrap">
+          <input type="number" id="global-profit" value="1000" min="0" step="100">
+          <span class="profit-unit">฿</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="toolbar-container">
+      <div class="tabs" id="category-tabs">
+        <button class="tab-btn active" data-cat="deals">ถูกสุด</button>
+        <button class="tab-btn" data-cat="iphone">iPhone</button>
+        <button class="tab-btn" data-cat="ipad">iPad</button>
+        <button class="tab-btn" data-cat="macbook">Mac</button>
+        <button class="tab-btn" data-cat="android">Android</button>
+      </div>
+      <div class="toolbar-actions">
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input type="text" id="search-input" placeholder="ค้นหารุ่น..." aria-label="ค้นหารุ่น">
+        </div>
+        <button id="btn-copy-visible" class="btn-secondary"><i class="fas fa-copy"></i> คัดลอกผลที่แสดง</button>
+        <button id="btn-copy-all" class="btn-primary"><i class="fas fa-clone"></i> คัดลอกทุกรุ่น</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="status-bar" id="status-bar"></div>
+  <main class="main-content" id="content">
+    <div class="state-view"><div class="spinner"></div><h3>กำลังโหลดราคา...</h3></div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
