@@ -113,7 +113,7 @@ function dealsHtml(items) {
     return `<div class="tile"><span class="shop-name">${esc(shopName(shop))}</span><strong>${wins.length}</strong><span>รุ่นที่ถูกสุด</span></div>`;
   }).join('');
   return `<div class="tiles">${tiles}</div>
-    <p class="hint">เทียบเฉพาะรุ่นที่สั่งซื้อได้อย่างน้อย 2 ร้าน (${compared.length} รุ่น) เรียงจากส่วนต่างมากไปน้อย</p>
+    <p class="hint">เทียบเฉพาะรุ่นที่สั่งซื้อได้อย่างน้อย 2 ร้าน (${compared.length} รุ่น) เรียงจากส่วนต่างมากไปน้อย<br>ราคายังไม่รวมโค้ดส่วนลดของแต่ละร้าน iStudio มักมีโค้ดลดเพิ่มที่หน้าสินค้า ควรเช็กก่อนซื้อ</p>
     ${deals.length ? `<div class="series-card">${deals.map((r) => rowHtml(r, true)).join('')}</div>` : '<div class="state-view"><h3>ไม่พบรุ่นที่เทียบราคาได้</h3></div>'}`;
 }
 
